@@ -1126,7 +1126,7 @@
                 },
                 {
                     "example": "(commonality\n\t\"hello\"\n\t\"el\"\n\t{nominal_strings .false}\n)",
-                    "output": "0.583096267567592"
+                    "output": "0.47500000000000003"
                 },
                 {
                     "example": "(commonality\n\t\"hello\"\n\t\"el\"\n\t{string_edit_distance .true}\n)",
@@ -1174,7 +1174,7 @@
             "examples": [
                 {
                     "example": "(seq\n\t(create_entities\n\t\t\"MergeEntity1\"\n\t\t{a 3 b 4 c \"c1\"}\n\t)\n\t(create_entities\n\t\t[\"MergeEntity1\" \"MergeEntityChild1\"]\n\t\t{x 3 y 4}\n\t)\n\t(create_entities\n\t\t[\"MergeEntity1\" \"MergeEntityChild2\"]\n\t\t{p 3 q 4}\n\t)\n\t(create_entities\n\t\t[\"MergeEntity1\"]\n\t\t{E 3 F 4}\n\t)\n\t(create_entities\n\t\t[\"MergeEntity1\"]\n\t\t{\n\t\t\te 3\n\t\t\tf 4\n\t\t\tg 5\n\t\t\th 6\n\t\t}\n\t)\n\t(create_entities\n\t\t\"MergeEntity2\"\n\t\t{b 4 c \"c2\"}\n\t)\n\t(create_entities\n\t\t[\"MergeEntity2\" \"MergeEntityChild1\"]\n\t\t{x 3 y 4 z 5}\n\t)\n\t(create_entities\n\t\t[\"MergeEntity2\" \"MergeEntityChild2\"]\n\t\t{\n\t\t\tp 3\n\t\t\tq 4\n\t\t\tu 5\n\t\t\tv 6\n\t\t\tw 7\n\t\t}\n\t)\n\t(create_entities\n\t\t[\"MergeEntity2\"]\n\t\t{\n\t\t\tE 3\n\t\t\tF 4\n\t\t\tG 5\n\t\t\tH 6\n\t\t}\n\t)\n\t(create_entities\n\t\t[\"MergeEntity2\"]\n\t\t{e 3 f 4}\n\t)\n\t[\n\t\t(commonality_entities \"MergeEntity1\" \"MergeEntity2\")\n\t\t(commonality_entities\n\t\t\t\"MergeEntity1\"\n\t\t\t\"MergeEntity2\"\n\t\t\t{nominal_strings .false types_must_match .false}\n\t\t)\n\t]\n)",
-                    "output": "[64 64.74178574543642]"
+                    "output": "[64 64.5625]"
                 }
             ],
             "frequency_per_10000_opcodes": 0.01,
@@ -1287,6 +1287,10 @@
                 {
                     "example": "(seq\n\t(create_entities\n\t\t\"Entity1\"\n\t\t{a 1 b 2}\n\t\t\"Entity2\"\n\t\t{c 3}\n\t)\n\t(create_entities\n\t\t[\"Entity2\" \"A\"]\n\t\t{d 4}\n\t\t[\"Entity2\"]\n\t\t{e 5}\n\t)\n\t[\n\t\t(contained_entities)\n\t\t(contained_entities \"Entity2\")\n\t\t(contained_entities\n\t\t\t(query_exists \"a\")\n\t\t)\n\t]\n)",
                     "output": "[\n\t[\"Entity1\" \"Entity2\"]\n\t[\"A\" \"_3SaCTguSSie\"]\n\t[\"Entity1\"]\n]"
+                },
+                {
+                    "example": "(seq\n\t(create_entities\n\t\t\"case0\" { b 1}\n\t\t\"case1\" { a 4 }\n\t\t\"case2\" { b 3 a 3 }\n\t\t\"case3\" { b 3 a 4 }\n\t\t\"case4\" { b 5 a 3 }\n\t\t\"case5\" { b 6 a 4 }\n\t)\n\t(compute_on_contained_entities\n\t\t(query_select 1 4)\n\t\t(query_exists [\"b\" \"a\"])\n\t)\n)",
+                    "output": "{\n\tcase4 {b 5 a 3}\n}"
                 }
             ],
             "frequency_per_10000_opcodes": 5,
@@ -1822,11 +1826,11 @@
             "examples": [
                 {
                     "example": "(edit_distance\n\t(lambda\n\t\t(seq 2 (get_entity_comments) 1)\n\t)\n\t(lambda\n\t\t(seq 2 1 4 (get_entity_comments))\n\t)\n)",
-                    "output": "3"
+                    "output": "2"
                 },
                 {
                     "example": "(edit_distance\n\t[\n\t\t1\n\t\t2\n\t\t3\n\t\t(associate \"a\" 3 \"b\" 4)\n\t\t(lambda\n\t\t\t(if\n\t\t\t\ttrue\n\t\t\t\t1\n\t\t\t\t(unordered_list (get_entity_comments) 1)\n\t\t\t)\n\t\t)\n\t\t[5 6]\n\t]\n\t[\n\t\t1\n\t\t2\n\t\t3\n\t\t(associate \"c\" 3 \"b\" 4)\n\t\t(lambda\n\t\t\t(if\n\t\t\t\ttrue\n\t\t\t\t1\n\t\t\t\t(unordered_list (get_entity_comments) 1)\n\t\t\t)\n\t\t)\n\t\t[5 6]\n\t]\n)",
-                    "output": "2"
+                    "output": "1"
                 },
                 {
                     "example": "(edit_distance \"hello\" \"hello\")",
@@ -1838,7 +1842,7 @@
                 },
                 {
                     "example": "(edit_distance\n\t\"hello\"\n\t\"el\"\n\t{nominal_strings .false}\n)",
-                    "output": "0.8338074648648159"
+                    "output": "0.5249999999999999"
                 },
                 {
                     "example": "(edit_distance\n\t\"hello\"\n\t\"el\"\n\t{string_edit_distance .true}\n)",
@@ -1874,7 +1878,7 @@
             "examples": [
                 {
                     "example": "(seq\n\t(seq\n\t\t(create_entities\n\t\t\t\"MergeEntity1\"\n\t\t\t{a 3 b 4 c \"c1\"}\n\t\t)\n\t\t(create_entities\n\t\t\t[\"MergeEntity1\" \"MergeEntityChild1\"]\n\t\t\t{x 3 y 4}\n\t\t)\n\t\t(create_entities\n\t\t\t[\"MergeEntity1\" \"MergeEntityChild2\"]\n\t\t\t{p 3 q 4}\n\t\t)\n\t\t(create_entities\n\t\t\t[\"MergeEntity1\"]\n\t\t\t{E 3 F 4}\n\t\t)\n\t\t(create_entities\n\t\t\t[\"MergeEntity1\"]\n\t\t\t{\n\t\t\t\te 3\n\t\t\t\tf 4\n\t\t\t\tg 5\n\t\t\t\th 6\n\t\t\t}\n\t\t)\n\t\t(create_entities\n\t\t\t\"MergeEntity2\"\n\t\t\t{b 4 c \"c2\"}\n\t\t)\n\t\t(create_entities\n\t\t\t[\"MergeEntity2\" \"MergeEntityChild1\"]\n\t\t\t{x 3 y 4 z 5}\n\t\t)\n\t\t(create_entities\n\t\t\t[\"MergeEntity2\" \"MergeEntityChild2\"]\n\t\t\t{\n\t\t\t\tp 3\n\t\t\t\tq 4\n\t\t\t\tu 5\n\t\t\t\tv 6\n\t\t\t\tw 7\n\t\t\t}\n\t\t)\n\t\t(create_entities\n\t\t\t[\"MergeEntity2\"]\n\t\t\t{\n\t\t\t\tE 3\n\t\t\t\tF 4\n\t\t\t\tG 5\n\t\t\t\tH 6\n\t\t\t}\n\t\t)\n\t\t(create_entities\n\t\t\t[\"MergeEntity2\"]\n\t\t\t{e 3 f 4}\n\t\t)\n\t\t[\n\t\t\t(edit_distance_entities \"MergeEntity1\" \"MergeEntity2\")\n\t\t\t(edit_distance_entities\n\t\t\t\t\"MergeEntity1\"\n\t\t\t\t\"MergeEntity2\"\n\t\t\t\t{nominal_strings .false types_must_match .false}\n\t\t\t)\n\t\t]\n\t)\n)",
-                    "output": "[11 9.516428509127167]"
+                    "output": "[11 9.875]"
                 }
             ],
             "frequency_per_10000_opcodes": 0.05,
@@ -2630,7 +2634,7 @@
                 },
                 {
                     "example": "(generalized_distance\n\t[\n\t\t[1.5 2 3 4 5]\n\t\t\"s\"\n\t]\n\t[\n\t\t[1 2 3]\n\t\t\"s\"\n\t]\n\t1\n\t[1 1]\n\t[\n\t\t{difference_type \"continuous\" data_type \"code\"}\n\t\t{difference_type \"nominal\" data_type \"number\" nominal_count 5}\n\t]\n)",
-                    "output": "3.3255881193876142"
+                    "output": "2.662794059693807"
                 },
                 {
                     "example": "(generalized_distance\n\t[1 1]\n\t[1 1]\n\t1\n\t[1 1]\n\t[\n\t\t{difference_type \"continuous\" data_type \"number\"}\n\t\t{difference_type \"continuous\" data_type \"number\"}\n\t]\n\t[0.5 0.5]\n\t.null\n\t.null\n\t.true\n)",
@@ -2678,11 +2682,11 @@
                 },
                 {
                     "example": "(generalized_distance\n\t[\n\t\t[1.5 2 3 4 5 \"s12\"]\n\t]\n\t[\n\t\t[1 2 3 \"s21\"]\n\t]\n\t1\n\t[1]\n\t[{difference_type \"continuous\" data_type \"code\"}]\n)",
-                    "output": "5.325588119387614"
+                    "output": "3.662794059693807"
                 },
                 {
                     "example": "(generalized_distance\n\t[\n\t\t[1.5 2 3 4 5 \"s12\"]\n\t]\n\t[\n\t\t[1 2 3 \"s21\"]\n\t]\n\t1\n\t[1]\n\t[{difference_type \"continuous\" data_type \"code\" nominal_strings .false types_must_match .false}]\n)",
-                    "output": "3.9642281506573376"
+                    "output": "2.954460726360474"
                 },
                 {
                     "example": "(generalized_distance\n\t;vector1\n\t{\n\t\tA1 1\n\t\tA2 1\n\t\tA3 1\n\t\tB 1\n\t}\n\t;vector2\n\t{\n\t\tA1 2\n\t\tA2 2\n\t\tA3 2\n\t\tB 2\n\t}\n\t;p\n\t1\n\t;weights\n\t{\n\t\tA1 {\n\t\t\t\tA1 0\n\t\t\t\tA2 0.372145984\n\t\t\t\tA3 0.370497589\n\t\t\t\tB 0.082723928\n\t\t\t\tsum 0.174632499\n\t\t\t}\n\t\tA2 {\n\t\t\t\tA1 0.371518433\n\t\t\t\tA2 0\n\t\t\t\tA3 0.370520996\n\t\t\t\tB 0.082668725\n\t\t\t\tsum 0.175291846\n\t\t\t}\n\t\tA3 {\n\t\t\t\tA1 0.370319458\n\t\t\t\tA2 0.370968492\n\t\t\t\tA3 0\n\t\t\t\tB 0.085480882\n\t\t\t\tsum 0.173231167\n\t\t\t}\n\t\tB {\n\t\t\t\tA1 0.061363751\n\t\t\t\tA2 0.049512288\n\t\t\t\tA3 0.05628626\n\t\t\t\tB 0\n\t\t\t\tsum 0.832837701\n\t\t\t}\n\t\tsum {\n\t\t\t\tA1 0.114003407\n\t\t\t\tA2 0.106173002\n\t\t\t\tA3 0.100958636\n\t\t\t\tB 0.678864956\n\t\t\t\tsum 0\n\t\t\t}\n\t}\n\t;attributes\n\t[{difference_type \"continuous\" data_type \"number\"}]\n\t;deviations\n\t0.5\n\t;value_names\n\t[\"A2\" \"A3\"]\n\t;weights_selection_features\n\t[\"sum\" \"A1\" \"B\"]\n\t;surprisal_space\n\t.true\n)",
@@ -4740,7 +4744,7 @@
         "body": [
             "(query_exists"
         ],
-        "description": "entity_label label || When used as a query argument, selects entities which have the `label`.  If called last with compute_on_contained_entities, then it returns an assoc of entity ids, where each value is an assoc of corresponding labels and values.",
+        "description": "entity_label|list_of_entity_labels labels1 entity_label|list_of_entity_labels labels2 ... || When used as a query argument, selects entities which have the label or labels specified by each parameter `labels`.  Each parameter `labels` can either be a single string label or a list of labels.  If called last with compute_on_contained_entities, then it returns an assoc of entity ids, where each value is an assoc of corresponding labels and values.",
         "$doc": {
             "allows_concurrency": false,
             "examples": [
@@ -5080,7 +5084,7 @@
         "body": [
             "(query_not_exists"
         ],
-        "description": "entity_label label || When used as a query argument, selects entities which do not have the `label`.",
+        "description": "[entity_label|list_of_entity_labels labels] || When used as a query argument, selects entities which do not have the label or labels specified by each parameter `labels`.  Each parameter `labels` can either be a single string label or a list of labels.  ",
         "$doc": {
             "allows_concurrency": false,
             "examples": [
@@ -5182,7 +5186,7 @@
             "examples": [
                 {
                     "example": "(seq\n\t(create_entities\n\t\t\"E1\"\n\t\t{a 1}\n\t\t\"E2\"\n\t\t{a 2}\n\t\t\"E3\"\n\t\t{a 3}\n\t\t\"E4\"\n\t\t{a 4}\n\t\t\"E5\"\n\t\t{a 5 q 5}\n\t)\n\t[\n\t\t(contained_entities\n\t\t\t(query_select 3)\n\t\t)\n\t\t(contained_entities\n\t\t\t(query_select 3 1)\n\t\t)\n\t\t(contained_entities\n\t\t\t(query_select 100 2)\n\t\t)\n\t\t(contained_entities\n\t\t\t(query_select 2 0 1)\n\t\t)\n\t\t(contained_entities\n\t\t\t(query_select 2 2 1)\n\t\t)\n\t\t(contained_entities\n\t\t\t(query_select 2 4 1)\n\t\t)\n\t\t(contained_entities\n\t\t\t(query_select 4 .null (rand))\n\t\t)\n\t\t(contained_entities\n\t\t\t(query_select 4 .null (rand))\n\t\t)\n\t\t(contained_entities\n\t\t\t(query_not_exists \"q\")\n\t\t\t(query_select 2 3)\n\t\t)\n\t]\n)",
-                    "output": "[\n\t[\"E1\" \"E2\" \"E3\"]\n\t[\"E2\" \"E3\" \"E4\"]\n\t[\"E3\" \"E4\" \"E5\"]\n\t[\"E2\" \"E3\"]\n\t[\"E4\" \"E5\"]\n\t[\"E1\"]\n\t[\"E1\" \"E2\" \"E3\" \"E4\"]\n\t[\"E1\" \"E2\" \"E3\" \"E4\"]\n\t[\"E4\"]\n]"
+                    "output": "[\n\t[\"E1\" \"E2\" \"E3\"]\n\t[\"E2\" \"E3\" \"E4\"]\n\t[\"E3\" \"E4\" \"E5\"]\n\t[\"E2\" \"E3\"]\n\t[\"E4\" \"E5\"]\n\t[\"E1\"]\n\t[\"E1\" \"E3\" \"E4\" \"E5\"]\n\t[\"E1\" \"E2\" \"E3\" \"E5\"]\n\t[\"E4\"]\n]"
                 }
             ],
             "frequency_per_10000_opcodes": 0.25,

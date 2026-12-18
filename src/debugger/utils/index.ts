@@ -1,5 +1,6 @@
 import { homedir } from "os";
 export * from "./execute";
+export * from "./interrupt";
 export * from "./notify";
 
 /**
