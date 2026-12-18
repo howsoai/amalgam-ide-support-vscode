@@ -89,6 +89,13 @@ export class AmalgamDebugSession extends LoggingDebugSession {
       this.sendEvent(event);
     });
 
+    // Handle stop on pause
+    this.runtime.on(RuntimeEvent.STOP_ON_PAUSE, (threadId: number) => {
+      const event: DebugProtocol.StoppedEvent = new StoppedEvent("pause", threadId);
+      event.body.allThreadsStopped = true;
+      this.sendEvent(event);
+    });
+
     // Handle stop on raised exceptions
     this.runtime.on(RuntimeEvent.STOP_ON_EXCEPTION, (exception, threadId: number) => {
       let event: DebugProtocol.StoppedEvent;
@@ -144,6 +151,21 @@ export class AmalgamDebugSession extends LoggingDebugSession {
   protected async continueRequest(response: DebugProtocol.ContinueResponse): Promise<void> {
     this.sendResponse(response);
     await this.runtime.continue();
+  }
+
+  protected async pauseRequest(response: DebugProtocol.PauseResponse): Promise<void> {
+    try {
+      await this.runtime.pause();
+      this.sendResponse(response);
+    } catch (error) {
+      outputLogger.error(error);
+      this.sendErrorResponse(response, {
+        id: 1002,
+        format: "Error: Failed to pause Amalgam runtime.",
+        showUser: true,
+        sendTelemetry: false,
+      });
+    }
   }
 
   protected async nextRequest(response: DebugProtocol.NextResponse, args: DebugProtocol.NextArguments): Promise<void> {

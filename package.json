@@ -1,6 +1,6 @@
 {
     "name": "amalgam-lang",
-    "version": "4.0.0",
+    "version": "4.1.0",
     "type": "commonjs",
     "publisher": "howso",
     "displayName": "Amalgam Language",
@@ -47,7 +47,7 @@
         "@types/vscode": "^1.105.0",
         "@typescript-eslint/eslint-plugin": "^8.71.2",
         "@typescript-eslint/parser": "^8.71.2",
-        "@vscode/vsce": "^4.0.0",
+        "@vscode/vsce": "^4.1.1",
         "@eslint/js": "^10.0.1",
         "@eslint/eslintrc": "^3.3.7",
         "eslint": "^10.0.0",

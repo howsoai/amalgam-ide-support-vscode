@@ -5,7 +5,7 @@ import { platform } from "os";
 import { queue, QueueObject } from "async";
 import { logger } from "../logging";
 import { InvalidRuntimeResponse, RuntimeCommandCancelled, RuntimeNotStarted } from "./errors";
-import { NotifySubject, collapseWhitespace, prepareExpression } from "./utils";
+import { NotifySubject, collapseWhitespace, prepareExpression, sendWindowsCtrlC } from "./utils";
 import { getDebuggerSettings, AmalgamDebuggerSettings } from "./configuration";
 
 export type DataSource = "stdout" | "stderr" | "stdin";
@@ -29,6 +29,7 @@ export enum RuntimeEvent {
   STOP_ON_STEP = "stopOnStep",
   STOP_ON_BREAKPOINT = "stopOnBreakpoint",
   STOP_ON_EXCEPTION = "stopOnException",
+  STOP_ON_PAUSE = "stopOnPause",
   BREAKPOINT_VALIDATED = "breakpointValidated",
   OUTPUT = "output",
   CONTINUE = "continue",
@@ -181,6 +182,7 @@ export class AmalgamRuntime extends EventEmitter {
   private commandQueue: QueueObject<IRuntimeTask>;
   private commandDone = new NotifySubject<IRuntimeResult>();
   private activeCommand?: IRuntimeCommand;
+  private pauseRequested = false;
 
   // Maps from source to array of IRuntimeBreakpoint
   private breakpoints = new Map<string, IRuntimeBreakpoint[]>();
@@ -267,6 +269,7 @@ export class AmalgamRuntime extends EventEmitter {
    */
   public async start(launchOpts: IRuntimeLaunchOptions, stopOnEntry: boolean, debug: boolean): Promise<boolean> {
     this.ignoreOutput = false;
+    this.pauseRequested = false;
 
     try {
       this.cp = this.spawnAmalgam(launchOpts, debug);
@@ -349,7 +352,34 @@ export class AmalgamRuntime extends EventEmitter {
   public async continue(): Promise<void> {
     this.sendEvent(RuntimeEvent.CONTINUE, this.currentThread);
     await this.sendCommand("c");
-    this.sendEvent(RuntimeEvent.STOP_ON_BREAKPOINT, this.currentThread);
+    this.sendStopEvent(RuntimeEvent.STOP_ON_BREAKPOINT);
+  }
+
+  /**
+   * Pause the running program by interrupting the process, breaking into the debugger.
+   */
+  public async pause(): Promise<void> {
+    const pid = this.cp?.pid;
+    if (this.cp == null || pid === undefined) {
+      throw new RuntimeNotStarted();
+    }
+    // Only interrupt while the debugger is executing the program, otherwise the interrupt may end the process
+    if (this.activeCommand == null || !["c", "s", "n", "f", "fc"].includes(this.activeCommand)) {
+      return;
+    }
+
+    this.pauseRequested = true;
+    try {
+      if (platform() === "win32") {
+        // Windows has no SIGINT, raise a CTRL+C event on the console of the process instead
+        await sendWindowsCtrlC(pid);
+      } else {
+        this.cp.kill("SIGINT");
+      }
+    } catch (error) {
+      this.pauseRequested = false;
+      throw error;
+    }
   }
 
   /**
@@ -364,7 +394,7 @@ export class AmalgamRuntime extends EventEmitter {
     } else {
       await this.sendCommand("n");
     }
-    this.sendEvent(RuntimeEvent.STOP_ON_STEP, this.currentThread);
+    this.sendStopEvent(RuntimeEvent.STOP_ON_STEP);
   }
 
   /**
@@ -373,7 +403,7 @@ export class AmalgamRuntime extends EventEmitter {
   public async stepIn(): Promise<void> {
     this.sendEvent(RuntimeEvent.CONTINUE, this.currentThread);
     await this.sendCommand("s");
-    this.sendEvent(RuntimeEvent.STOP_ON_STEP, this.currentThread);
+    this.sendStopEvent(RuntimeEvent.STOP_ON_STEP);
   }
 
   /**
@@ -387,7 +417,7 @@ export class AmalgamRuntime extends EventEmitter {
     } else {
       await this.sendCommand("f");
     }
-    this.sendEvent(RuntimeEvent.STOP_ON_STEP, this.currentThread);
+    this.sendStopEvent(RuntimeEvent.STOP_ON_STEP);
   }
 
   /**
@@ -682,7 +712,9 @@ export class AmalgamRuntime extends EventEmitter {
     logger.debug("Launch args:", allArgs);
     logger.debug("Launch cwd:", options.cwd);
 
-    const child = spawn(`"${executable}"`, allArgs, {
+    // On POSIX, exec so Amalgam replaces the shell and signals sent to the child process reach it directly
+    const command = platform() === "win32" ? `"${executable}"` : `exec "${executable}"`;
+    const child = spawn(command, allArgs, {
       cwd: options.cwd,
       shell: true,
       env: {
@@ -718,6 +750,18 @@ export class AmalgamRuntime extends EventEmitter {
    */
   private sendEvent(event: RuntimeEvent, ...args: unknown[]): void {
     this.emit(event, ...args);
+  }
+
+  /**
+   * Send stopped event to debugger session, reported as a pause if the stop was caused by a pause request.
+   * @param event The stopped event name.
+   */
+  private sendStopEvent(event: RuntimeEvent): void {
+    if (this.pauseRequested) {
+      this.pauseRequested = false;
+      event = RuntimeEvent.STOP_ON_PAUSE;
+    }
+    this.sendEvent(event, this.currentThread);
   }
 
   /**
